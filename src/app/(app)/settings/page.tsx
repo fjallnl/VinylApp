@@ -5,6 +5,8 @@ import { useSession } from "next-auth/react";
 import { useState } from "react";
 import Link from "next/link";
 import DesktopUserMenu from "@/components/DesktopUserMenu";
+import AccountPanel from "@/components/settings/AccountPanel";
+import DangerZonePanel from "@/components/settings/DangerZonePanel";
 
 const options = [
   { value: "system", label: "System" },
@@ -50,6 +52,8 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      <AccountPanel />
+
       <div className="bg-surface border border-card rounded-3xl p-6">
         <div className="space-y-6">
           <div>
@@ -73,6 +77,8 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+
+      <DangerZonePanel />
 
       <p className="text-xs text-dim mt-6">
         <Link href="/privacy" className="hover:text-accent transition-colors">

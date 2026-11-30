@@ -16,7 +16,7 @@ function parsePositiveInt(value: string | undefined, fallback: number) {
   return parsed;
 }
 
-function getTokenTtlMs() {
+export function getTokenTtlMs() {
   const minutes = parsePositiveInt(process.env.EMAIL_VERIFICATION_TTL_MINUTES, DEFAULT_TOKEN_TTL_MINUTES);
   return minutes * 60 * 1000;
 }

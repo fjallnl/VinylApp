@@ -49,6 +49,11 @@ Local dev requires Docker containers for Postgres and MinIO — see the `dev-env
 - Non-admin users without `emailVerified` cannot sign in (`authorize` in `auth.ts`), and the `jwt` callback invalidates their session. Users created by admins (`/api/admin/users`) or `scripts/create-user.ts` are marked verified immediately.
 - Register/resend/verify are rate-limited per IP and per email by `src/lib/rate-limit.ts` — an in-memory, per-process store (resets on restart). Limits come from the `EMAIL_VERIFICATION_*_LIMIT` / `*_WINDOW_SECONDS` env vars (see `.env.example`); `EMAIL_VERIFICATION_RATE_LIMIT_DISABLED=true` turns it off.
 
+**Account settings (`/settings`):**
+- Users edit `firstName`/`middleName`/`lastName` via `PATCH /api/user/profile`; the server also writes the composed `User.name` (`composeDisplayName()` in `src/lib/user-name.ts`), which the rest of the app keeps using. The `jwt` callback refreshes `name` and `email` from the DB.
+- Email change (`POST /api/user/email`, current password required): stores an `EmailChangeToken` (hashed, single-use, same TTL as verification), mails a link to the new address (`/settings/verify-email?token=…` → `POST /api/user/email/verify`, must be the same signed-in user) and a notice to the old one. The email only changes after confirmation.
+- Self-deletion (`DELETE /api/user/account`, password + `confirm: "DELETE"`) uses `deleteUserWithCovers()` in `src/lib/user-deletion.ts` (shared with the admin delete route); the last admin cannot delete themselves.
+
 **Image handling:**
 - Cover keys are `<userId>/<uuid>.<ext>` (jpg/png/webp only), always generated server-side by `newCoverKey()` in `src/lib/cover-key.ts`. Older covers use legacy keys like `1712345678901.jpg`; these keep working but are never generated anymore.
 - `/api/upload-url?type=&size=` returns `{ url, key }`: a presigned PUT with content-type and content-length signed (max 10 MB, `MAX_COVER_BYTES`).
