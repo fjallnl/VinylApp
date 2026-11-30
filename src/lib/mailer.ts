@@ -66,8 +66,7 @@ export function buildVerificationUrl(token: string) {
 
 export async function sendVerificationEmail({ to, name, verificationUrl }: VerificationEmailParams) {
   const from = getRequiredEnv("SMTP_FROM");
-  const safeName = name?.trim();
-  const greeting = safeName ? `Hi ${safeName},` : "Hi,";
+  const greeting = greetingFor(name);
 
   await getTransporter().sendMail({
     from,
@@ -83,5 +82,56 @@ If you did not create this account, you can ignore this email.`,
 <p>Please verify your email address to activate your account:</p>
 <p><a href="${verificationUrl}">${verificationUrl}</a></p>
 <p>If you did not create this account, you can ignore this email.</p>`,
+  });
+}
+
+export function buildEmailChangeUrl(token: string) {
+  const url = new URL("/settings/verify-email", getAppBaseUrl());
+  url.searchParams.set("token", token);
+  return url.toString();
+}
+
+function greetingFor(name?: string | null) {
+  const safeName = name?.trim();
+  return safeName ? `Hi ${safeName},` : "Hi,";
+}
+
+export async function sendEmailChangeConfirmation({ to, name, verificationUrl }: VerificationEmailParams) {
+  const from = getRequiredEnv("SMTP_FROM");
+  const greeting = greetingFor(name);
+
+  await getTransporter().sendMail({
+    from,
+    to,
+    subject: "Confirm your new Vinyl Collection email address",
+    text: `${greeting}
+
+Please confirm this address as the new email address for your Vinyl Collection account:
+${verificationUrl}
+
+If you did not request this change, you can ignore this email.`,
+    html: `<p>${greeting}</p>
+<p>Please confirm this address as the new email address for your Vinyl Collection account:</p>
+<p><a href="${verificationUrl}">${verificationUrl}</a></p>
+<p>If you did not request this change, you can ignore this email.</p>`,
+  });
+}
+
+export async function sendEmailChangeNotice({ to, name }: { to: string; name?: string | null }) {
+  const from = getRequiredEnv("SMTP_FROM");
+  const greeting = greetingFor(name);
+
+  await getTransporter().sendMail({
+    from,
+    to,
+    subject: "Email change requested for your Vinyl Collection account",
+    text: `${greeting}
+
+A change of the email address for your Vinyl Collection account was requested. The change only takes effect once the new address is confirmed.
+
+If this was not you, contact an administrator.`,
+    html: `<p>${greeting}</p>
+<p>A change of the email address for your Vinyl Collection account was requested. The change only takes effect once the new address is confirmed.</p>
+<p>If this was not you, contact an administrator.</p>`,
   });
 }

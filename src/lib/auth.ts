@@ -59,12 +59,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (token.id) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { role: true, themePreference: true, emailVerified: true },
+          select: { role: true, themePreference: true, emailVerified: true, name: true, email: true },
         });
         if (!dbUser) return null;
         if (dbUser.role !== "ADMIN" && !dbUser.emailVerified) return null;
         token.role = dbUser.role;
         token.theme = dbUser.themePreference;
+        token.name = dbUser.name;
+        token.email = dbUser.email;
       }
       return token;
     },
